@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocVault — Corporate File Dispatch Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-en: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-ar: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-en);
+      background-color: #eef3f9;
+      background-image: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(191, 219, 254, 0.55), transparent 70%);
+      background-attachment: fixed;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html.dark body {
+      background-color: #0b1120;
+      background-image: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(30, 58, 138, 0.32), transparent 70%);
+      color: #f1f5f9;
+    }
+
+    html.dark .modal-backdrop {
+      background-color: rgba(2, 6, 23, 0.72);
+    }
+
+    html[dir="rtl"] body {
+      font-family: var(--font-ar);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Corporate Header -->
+  <header class="sticky top-0 z-30 bg-gradient-to-r from-slate-900 via-slate-800 to-blue-950 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950 text-white border-b border-slate-700/60 dark:border-slate-800 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-blue-600/90 text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-white/20">
+          <i data-lucide="folder-kanban" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="app-title" class="text-base sm:text-lg font-semibold text-white tracking-tight truncate">DocVault</h1>
+          <p id="app-subtitle" class="text-xs text-blue-100/75 truncate hidden sm:block">Corporate Templates &amp; Direct File Dispatch</p>
+        </div>
+      </div>
+
+      <!-- Compact Header Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-github-guide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-100 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg border border-white/15 transition-colors" title="GitHub Pages Setup & Export">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span id="lbl-github-btn" class="hidden md:inline">GitHub Sync</span>
+        </button>
+
+        <button id="btn-theme-toggle" type="button" class="inline-flex items-center justify-center p-2 text-slate-100 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg border border-white/15 transition-colors" title="Toggle Dark / Light Theme" aria-label="Toggle Dark or Light Theme">
+          <i id="icon-theme-moon" data-lucide="moon" class="w-4 h-4"></i>
+          <i id="icon-theme-sun" data-lucide="sun" class="w-4 h-4 hidden"></i>
+        </button>
+
+        <button id="btn-lang-toggle" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-100 hover:text-white bg-white/10 hover:bg-white/20 rounded-lg border border-white/15 transition-colors">
+          <i data-lucide="languages" class="w-4 h-4 text-blue-200"></i>
+          <span id="lbl-lang-switch">العربية</span>
+        </button>
+
+        <button id="btn-open-add" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-sm ring-1 ring-blue-400/30 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span id="lbl-add-btn">Add File</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Single Panel -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Unified Corporate Workspace Card -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-colors">
+
+      <!-- Panel Top Bar: Summary + Search -->
+      <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-b from-blue-50/40 to-white dark:from-slate-800/60 dark:to-slate-900 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="panel-heading" class="text-lg font-semibold text-slate-900 dark:text-white">Document Library</h2>
+              <span id="doc-count-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">0</span>
+            </div>
+            <p id="panel-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Search and send actual files directly — no OneDrive links required.</p>
+          </div>
+
+          <!-- Quick View & Filter Controls -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="btn-pinned-filter" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors">
+              <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+              <span id="lbl-pinned-only">Pinned</span>
+            </button>
+
+            <select id="select-sort" aria-label="Sort documents" class="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+              <option value="pinned" id="opt-sort-pinned">Pinned First</option>
+              <option value="updated" id="opt-sort-updated">Recently Updated</option>
+              <option value="name" id="opt-sort-name">Name (A–Z)</option>
+            </select>
+
+            <div class="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5">
+              <button id="btn-view-list" type="button" class="p-1.5 rounded-md bg-white text-slate-900 shadow-sm transition-colors" title="List View" aria-label="List View">
+                <i data-lucide="list" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-view-grid" type="button" class="p-1.5 rounded-md text-slate-500 hover:text-slate-900 transition-colors" title="Grid View" aria-label="Grid View">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </div>
+          <input id="input-search" type="text" autocomplete="off"
+            class="w-full ps-10 pe-20 py-2.5 text-sm bg-white dark:bg-slate-800/90 border border-slate-300 dark:border-slate-700 rounded-xl text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600 transition-all"
+            placeholder="Search templates, forms, filenames, or tags... (Press /)" />
+          <button id="btn-clear-search" type="button" class="hidden absolute inset-y-0 end-2.5 my-auto h-7 px-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-md transition-colors">
+            Clear
+          </button>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="category-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- Document List / Grid Container -->
+      <div id="documents-container" class="divide-y divide-slate-100 dark:divide-slate-800">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-14 px-6 text-center">
+        <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="file-search" class="w-6 h-6"></i>
+        </div>
+        <h3 id="empty-title" class="text-sm font-semibold text-slate-900 dark:text-white">No matching documents</h3>
+        <p id="empty-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">Try adjusting your search keywords, clearing filters, or adding a new template.</p>
+        <button id="btn-reset-filters" type="button" class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span id="lbl-reset-filters">Reset Filters</span>
+        </button>
+      </div>
+
+      <!-- Panel Footer -->
+      <div class="px-4 sm:px-6 py-3 bg-slate-50/90 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+          <span id="footer-status">Direct file dispatch ready — files download or share directly without OneDrive redirects.</span>
+        </div>
+        <div id="footer-stats" class="font-medium text-slate-600 dark:text-slate-300 shrink-0"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Preview Modal -->
+  <div id="modal-preview" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-xl w-full overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="preview-badge" class="px-2 py-0.5 text-xs font-bold rounded-md"></span>
+          <h3 id="preview-title" class="text-base font-semibold text-slate-900 dark:text-white truncate"></h3>
+        </div>
+        <button id="btn-close-preview" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" aria-label="Close preview">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="preview-desc" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-xl p-3.5 text-xs">
+          <div>
+            <span id="lbl-meta-filename" class="text-slate-400 block">Filename</span>
+            <span id="preview-filename" class="font-mono text-slate-800 dark:text-slate-200 font-medium break-all"></span>
+          </div>
+          <div>
+            <span id="lbl-meta-version" class="text-slate-400 block">Version / Size</span>
+            <span id="preview-version-size" class="text-slate-800 dark:text-slate-200 font-medium"></span>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <span id="lbl-meta-updated" class="text-slate-400 block">Last Updated</span>
+            <span id="preview-updated" class="text-slate-800 dark:text-slate-200 font-medium"></span>
+          </div>
+        </div>
+        <div>
+          <span id="lbl-meta-content" class="text-xs font-medium text-slate-500 block mb-1.5">Template Overview</span>
+          <div id="preview-body" class="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl p-3.5 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2">
+          <button id="btn-preview-edit" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 rounded-lg transition-colors">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span id="lbl-preview-edit">Edit</span>
+          </button>
+          <button id="btn-preview-delete" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span id="lbl-preview-delete">Delete</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-preview-download" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span id="lbl-preview-download">Open</span>
+          </button>
+          <button id="btn-preview-send" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span id="lbl-preview-send">Send File</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Document Modal -->
+  <div id="modal-editor" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-lg w-full overflow-hidden fade-in max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 id="editor-modal-title" class="text-base font-semibold text-slate-900 dark:text-white">Add Document</h3>
+        <button id="btn-close-editor" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" aria-label="Close editor">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="form-document" class="p-5 space-y-3.5 overflow-y-auto flex-1">
+        <input type="hidden" id="field-id" />
+
+        <!-- OneDrive File Link -->
+        <div>
+          <label id="lbl-field-onedrive" for="field-onedrive-url" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">OneDrive File Link *</label>
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-slate-400">
+              <i data-lucide="cloud" class="w-4 h-4"></i>
+            </div>
+            <input id="field-onedrive-url" type="url" dir="ltr" required class="w-full ps-9 pe-3 py-2 text-sm font-mono border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" placeholder="https://1drv.ms/... or https://company-my.sharepoint.com/..." />
+          </div>
+        </div>
+
+        <!-- File Name (English & Arabic) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="lbl-field-title-en" for="field-title-en" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">File Name (English) *</label>
+            <input id="field-title-en" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" placeholder="e.g. Leave Request Form" />
+          </div>
+          <div>
+            <label id="lbl-field-title-ar" for="field-title-ar" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">File Name (Arabic) *</label>
+            <input id="field-title-ar" type="text" dir="rtl" required class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600" placeholder="مثال: نموذج طلب إجازة" />
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div>
+          <label id="lbl-field-type" for="field-type" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Type</label>
+          <select id="field-type" class="w-full px-2.5 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600/20">
+            <option value="PDF">PDF</option>
+            <option value="DOCX">DOCX</option>
+            <option value="XLSX">XLSX</option>
+            <option value="PPTX">PPTX</option>
+            <option value="IMG">Image (PNG / JPG)</option>
+          </select>
+        </div>
+
+        <!-- Short Description (English) -->
+        <div>
+          <label id="lbl-field-desc-en" for="field-desc-en" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Short Description (English)</label>
+          <input id="field-desc-en" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20" placeholder="Brief purpose of this template or form" />
+        </div>
+
+        <!-- Short Description (Arabic) -->
+        <div>
+          <label id="lbl-field-desc-ar" for="field-desc-ar" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Short Description (Arabic)</label>
+          <input id="field-desc-ar" type="text" dir="rtl" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20" placeholder="وصف مختصر للنموذج أو القالب" />
+        </div>
+
+        <!-- Keywords / Tags -->
+        <div>
+          <label id="lbl-field-tags" for="field-tags" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Keywords / Tags (comma-separated)</label>
+          <input id="field-tags" type="text" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600/20" placeholder="hr, leave, vacation, إجازة" />
+        </div>
+      </form>
+
+      <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2 shrink-0">
+        <button id="btn-cancel-editor" type="button" class="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-colors">Cancel</button>
+        <button id="btn-save-editor" type="submit" form="form-document" class="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg shadow-sm transition-colors">Save Document</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GitHub Pages Sync & Export Modal -->
+  <div id="modal-github" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-xl w-full overflow-hidden fade-in max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="git-branch" class="w-4 h-4 text-slate-700"></i>
+          <h3 id="gh-modal-title" class="text-base font-semibold text-slate-900 dark:text-white">GitHub Pages Setup &amp; Catalog Export</h3>
+        </div>
+        <button id="btn-close-github" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" aria-label="Close GitHub modal">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <ol id="gh-steps" class="text-xs text-slate-600 dark:text-slate-300 space-y-2 list-decimal ps-4 leading-relaxed">
+          <!-- Populated by JS -->
+        </ol>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span id="lbl-gh-json" class="text-xs font-semibold text-slate-800 dark:text-slate-200">documents.json</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-copy-json" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span id="lbl-copy-json">Copy JSON</span>
+              </button>
+              <button id="btn-download-json" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span id="lbl-download-json">Download</span>
+              </button>
+            </div>
+          </div>
+          <pre id="gh-json-output" dir="ltr" class="text-[11px] font-mono bg-slate-900 text-slate-100 rounded-xl p-3.5 overflow-x-auto max-h-52"></pre>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <button id="btn-reset-demo" type="button" class="text-xs font-medium text-slate-500 hover:text-slate-800 underline">Restore Default Samples</button>
+        <button id="btn-done-github" type="button" class="px-4 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Send File Options Modal -->
+  <div id="modal-send" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl max-w-md w-full overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="send" class="w-4 h-4 text-blue-600 shrink-0"></i>
+          <h3 id="send-modal-title" class="text-base font-semibold text-slate-900 dark:text-white truncate">Send File</h3>
+        </div>
+        <button id="btn-close-send" type="button" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors" aria-label="Close send dialog">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700">
+          <span id="send-file-badge" class="px-2 py-1 text-[11px] font-bold rounded-md shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <p id="send-file-title" class="text-sm font-semibold text-slate-900 dark:text-white truncate"></p>
+            <p id="send-file-meta" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
+        </div>
+
+        <p id="send-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Choose how you would like to send this file:</p>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <button id="btn-send-email" type="button" class="group flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-950/40 transition-all text-center">
+            <div class="w-11 h-11 rounded-full bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+              <i data-lucide="mail" class="w-5 h-5"></i>
+            </div>
+            <span id="lbl-send-email" class="text-xs font-semibold text-slate-800 dark:text-slate-100">Email</span>
+          </button>
+
+          <button id="btn-send-whatsapp" type="button" class="group flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-emerald-500 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/40 transition-all text-center">
+            <div class="w-11 h-11 rounded-full bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </div>
+            <span id="lbl-send-whatsapp" class="text-xs font-semibold text-slate-800 dark:text-slate-100">WhatsApp</span>
+          </button>
+
+          <button id="btn-send-other" type="button" class="group flex flex-col items-center justify-center gap-2 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/90 hover:border-slate-500 hover:bg-slate-100/70 dark:hover:bg-slate-700/70 transition-all text-center">
+            <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-700 group-hover:bg-slate-900 group-hover:text-white flex items-center justify-center transition-colors">
+              <i data-lucide="share-2" class="w-5 h-5"></i>
+            </div>
+            <span id="lbl-send-other" class="text-xs font-semibold text-slate-800 dark:text-slate-100">Other</span>
+          </button>
+        </div>
+
+        <p id="send-modal-note" class="text-[11px] text-slate-400 text-center leading-relaxed">
+          Opens your file directly in OneDrive so you can share it right away — no downloading first.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 inset-x-4 sm:inset-x-auto sm:end-6 z-50 max-w-sm bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 fade-in">
+    <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message" class="leading-snug"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'docvault_corporate_hub_v1';
+
+    const I18N = {
+      en: {
+        appTitle: 'DocVault',
+        appSubtitle: 'Corporate Templates & Direct File Dispatch',
+        githubBtn: 'GitHub Sync',
+        langSwitch: 'العربية',
+        addBtn: 'Add File',
+        panelHeading: 'Document Library',
+        panelDesc: 'Quickly find any template and open it directly in OneDrive to share — no downloading first.',
+        pinnedOnly: 'Pinned',
+        typeAll: 'All Types',
+        sortPinned: 'Pinned First',
+        sortUpdated: 'Recently Updated',
+        sortName: 'Name (A–Z)',
+        searchPlaceholder: 'Search templates, forms, filenames, or tags... (Press /)',
+        clear: 'Clear',
+        emptyTitle: 'No matching documents',
+        emptyDesc: 'Try adjusting your search keywords, clearing filters, or adding a new template.',
+        resetFilters: 'Reset Filters',
+        footerStatus: 'OneDrive direct-open ready — select a file to open it in OneDrive and share immediately.',
+        showingOf: (shown, total) => `Showing ${shown} of ${total} files`,
+        btnSend: 'Send File',
+        btnDownload: 'Open',
+        btnPreview: 'Preview',
+        pinTip: 'Pin to top',
+        unpinTip: 'Unpin',
+        metaFilename: 'Filename',
+        metaVersion: 'Version / Size',
+        metaUpdated: 'Last Updated',
+        metaContent: 'Template Overview',
+        edit: 'Edit',
+        delete: 'Delete',
+        addModalTitle: 'Add Document',
+        editModalTitle: 'Edit Document',
+        cancel: 'Cancel',
+        save: 'Save Document',
+        ghTitle: 'GitHub Pages Setup & Catalog Export',
+        ghSteps: [
+          'Create a GitHub repository and upload this HTML file as index.html.',
+          'Add each template using "+ Add File" with its OneDrive file link.',
+          'Export documents.json below and place it next to index.html in your repository.',
+          'Enable GitHub Pages in Settings → Pages. Clicking "Send File" opens the exact file in OneDrive so you can share it directly without downloading.'
+        ],
+        copyJson: 'Copy JSON',
+        downloadJson: 'Download',
+        restoreDemo: 'Restore Default Samples',
+        done: 'Done',
+        sendModalTitle: 'Send File',
+        sendModalSubtitle: 'Choose how you would like to send this file:',
+        sendEmail: 'Email',
+        sendWhatsapp: 'WhatsApp',
+        sendOther: 'Other',
+        sendModalNote: 'Opens your file directly in OneDrive so you can share it right away — no downloading first.',
+        toastEmailOpened: (name) => `Opened "${name}" in OneDrive (email note copied) — ready to share.`,
+        toastWhatsappOpened: (name) => `Opened "${name}" in OneDrive (WhatsApp note copied) — ready to share.`,
+        toastShared: (name) => `Opened "${name}" in OneDrive — ready to share.`,
+        toastDownloaded: (name) => `Opened "${name}" in OneDrive.`,
+        toastMissingUrl: 'Please add a valid OneDrive file link for this document first.',
+        lblOneDriveField: 'OneDrive File Link *',
+        lblTitleEnField: 'File Name (English) *',
+        lblTitleArField: 'File Name (Arabic) *',
+        lblTypeField: 'Type',
+        lblDescEnField: 'Short Description (English)',
+        lblDescArField: 'Short Description (Arabic)',
+        lblTagsField: 'Keywords / Tags (comma-separated)',
+        toastAdded: 'Document added to your library.',
+        toastUpdated: 'Document details updated.',
+        toastDeleted: 'Document removed from library.',
+        toastCopied: 'Catalog JSON copied to clipboard.',
+        toastRestored: 'Default sample documents restored.',
+        formats: {
+          all: 'All Files',
+          PDF: 'PDF',
+          DOCX: 'Word',
+          XLSX: 'Excel',
+          PPTX: 'PowerPoint',
+          IMG: 'Image'
+        }
+      },
+      ar: {
+        appTitle: 'خزينة المستندات',
+        appSubtitle: 'النماذج والقوالب المؤسسية — إرسال مباشر للملفات',
+        githubBtn: 'مزامنة GitHub',
+        langSwitch: 'English',
+        addBtn: 'إضافة ملف',
+        panelHeading: 'مكتبة المستندات',
+        panelDesc: 'ابحث عن أي نموذج وافتحه مباشرة في OneDrive لمشاركته فوراً دون الحاجة لتنزيله أولاً.',
+        pinnedOnly: 'المثبتة',
+        typeAll: 'كل الصيغ',
+        sortPinned: 'المثبتة أولاً',
+        sortUpdated: 'الأحدث تعديلاً',
+        sortName: 'الاسم (أ–ي)',
+        searchPlaceholder: 'ابحث في القوالب أو النماذج أو اسم الملف... (اضغط /)',
+        clear: 'مسح',
+        emptyTitle: 'لا توجد مستندات مطابقة',
+        emptyDesc: 'جرّب تعديل كلمات البحث أو مسح الفلاتر أو إضافة نموذج جديد.',
+        resetFilters: 'إعادة ضبط الفلاتر',
+        footerStatus: 'الفتح المباشر عبر OneDrive جاهز — اختر أي ملف لفتحه في OneDrive ومشاركته فوراً.',
+        showingOf: (shown, total) => `عرض ${shown} من أصل ${total} ملفات`,
+        btnSend: 'إرسال الملف',
+        btnDownload: 'فتح',
+        btnPreview: 'معاينة',
+        pinTip: 'تثبيت في الأعلى',
+        unpinTip: 'إلغاء التثبيت',
+        metaFilename: 'اسم الملف',
+        metaVersion: 'الإصدار / الحجم',
+        metaUpdated: 'آخر تحديث',
+        metaContent: 'نظرة عامة على النموذج',
+        edit: 'تعديل',
+        delete: 'حذف',
+        addModalTitle: 'إضافة مستند جديد',
+        editModalTitle: 'تعديل بيانات المستند',
+        cancel: 'إلغاء',
+        save: 'حفظ المستند',
+        ghTitle: 'إعداد GitHub Pages وتصدير القائمة',
+        ghSteps: [
+          'أنشئ مستودعاً (Repository) على GitHub وارفع هذا الملف باسم index.html.',
+          'أضف كل قالب أو نموذج باستخدام زر "إضافة ملف" مع رابط الملف على OneDrive.',
+          'صدّر ملف documents.json من الأسفل وضعه بجانب index.html في المستودع.',
+          'فعّل GitHub Pages من Settings → Pages. عند الضغط على "إرسال الملف" سيُفتح الملف مباشرة في OneDrive لمشاركته دون تنزيل.'
+        ],
+        copyJson: 'نسخ JSON',
+        downloadJson: 'تنزيل',
+        restoreDemo: 'استعادة النماذج الافتراضية',
+        done: 'تم',
+        sendModalTitle: 'إرسال الملف',
+        sendModalSubtitle: 'اختر الطريقة التي تريد إرسال الملف بها:',
+        sendEmail: 'البريد الإلكتروني',
+        sendWhatsapp: 'واتساب',
+        sendOther: 'أخرى',
+        sendModalNote: 'يفتح الملف مباشرة في OneDrive لتتمكن من مشاركته فوراً — دون تنزيله أولاً.',
+        toastEmailOpened: (name) => `تم فتح "${name}" في OneDrive (وتم نسخ نص البريد) — جاهز للمشاركة.`,
+        toastWhatsappOpened: (name) => `تم فتح "${name}" في OneDrive (وتم نسخ رسالة واتساب) — جاهز للمشاركة.`,
+        toastShared: (name) => `تم فتح "${name}" في OneDrive — جاهز للمشاركة.`,
+        toastDownloaded: (name) => `تم فتح "${name}" في OneDrive.`,
+        toastMissingUrl: 'يرجى إضافة رابط OneDrive صالح لهذا الملف أولاً.',
+        lblOneDriveField: 'رابط الملف على OneDrive *',
+        lblTitleEnField: 'اسم الملف (بالإنجليزية) *',
+        lblTitleArField: 'اسم الملف (بالعربية) *',
+        lblTypeField: 'نوع الملف',
+        lblDescEnField: 'وصف مختصر (بالإنجليزية)',
+        lblDescArField: 'وصف مختصر (بالعربية)',
+        lblTagsField: 'الكلمات المفتاحية / الوسوم (مفصولة بفاصلة)',
+        toastAdded: 'تمت إضافة المستند إلى المكتبة.',
+        toastUpdated: 'تم تحديث بيانات المستند.',
+        toastDeleted: 'تم حذف المستند من المكتبة.',
+        toastCopied: 'تم نسخ بيانات القائمة (JSON).',
+        toastRestored: 'تمت استعادة النماذج الافتراضية.',
+        formats: {
+          all: 'جميع الملفات',
+          PDF: 'PDF',
+          DOCX: 'Word',
+          XLSX: 'Excel',
+          PPTX: 'PowerPoint',
+          IMG: 'صور'
+        }
+      }
+    };
+
+    const DEFAULT_DOCUMENTS = [
+      {
+        id: 'doc-1',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Employee Leave Request Form',
+        titleAr: 'نموذج طلب إجازة موظف',
+        descEn: 'Standard annual, sick, and emergency leave application form with manager approval block.',
+        descAr: 'نموذج طلب الإجازة السنوية والمرضية والطارئة مع خانة اعتماد المدير المباشر.',
+        filename: 'leave-request-form.docx',
+        type: 'DOCX',
+        category: 'forms',
+        version: 'v2.4',
+        size: '148 KB',
+        updated: '2026-11-18',
+        pinned: true,
+        tags: ['hr', 'leave', 'vacation', 'annual', 'إجازة', 'موارد بشرية'],
+        previewEn: 'Sections included:\n• Employee Details (Name, ID, Department)\n• Leave Type & Requested Dates\n• Handover Contact During Absence\n• Line Manager & HR Approval Signatures',
+        previewAr: 'الأقسام المشمولة:\n• بيانات الموظف (الاسم، الرقم الوظيفي، القسم)\n• نوع الإجازة وتواريخها\n• الموظف البديل أثناء الغياب\n• توقيعات المدير المباشر والموارد البشرية'
+      },
+      {
+        id: 'doc-2',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Expense Reimbursement Claim',
+        titleAr: 'نموذج استرداد المصروفات',
+        descEn: 'Itemized travel, meal, and petty cash reimbursement workbook with automatic totals.',
+        descAr: 'جدول تفصيلي لاسترداد مصروفات السفر والنثريات مع احتساب تلقائي للإجمالي.',
+        filename: 'expense-reimbursement-form.xlsx',
+        type: 'XLSX',
+        category: 'forms',
+        version: 'v3.1',
+        size: '94 KB',
+        updated: '2026-12-02',
+        pinned: true,
+        tags: ['finance', 'expense', 'travel', 'claim', 'مصروفات', 'مالية'],
+        previewEn: 'Workbook Tabs:\n• Expense Claim Summary (auto-calculated totals)\n• Currency Conversion Reference\n• Receipt Attachment Checklist & Finance Sign-off',
+        previewAr: 'أوراق العمل:\n• ملخص المطالبة المالية (احتساب تلقائي)\n• مرجع تحويل العملات\n• قائمة مراجعة الفواتير واعتماد المالية'
+      },
+      {
+        id: 'doc-3',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Official Internal Memo Template',
+        titleAr: 'قالب مذكرة داخلية رسمية',
+        descEn: 'Clean corporate memorandum layout for departmental announcements and directives.',
+        descAr: 'قالب مذكرة رسمية معتمد للتعميمات الداخلية والتوجيهات الإدارية.',
+        filename: 'official-memo-template.docx',
+        type: 'DOCX',
+        category: 'letters',
+        version: 'v1.8',
+        size: '112 KB',
+        updated: '2026-10-29',
+        pinned: false,
+        tags: ['memo', 'announcement', 'letter', 'مذكرة', 'تعميم'],
+        previewEn: 'Structure:\n• Header block (To, From, Date, Reference No., Subject)\n• Executive Summary & Action Points\n• Authorized Signatory Footer',
+        previewAr: 'مكونات القالب:\n• ترويسة المذكرة (إلى، من، التاريخ، الرقم المرجعي، الموضوع)\n• ملخص تنفيذي ونقاط الإجراء\n• تذييل التوقيع المعتمد'
+      },
+      {
+        id: 'doc-4',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Business Travel Authorization Form',
+        titleAr: 'نموذج تفويض سفر عمل',
+        descEn: 'Pre-trip approval form covering itinerary, flight/hotel estimates, and per diem.',
+        descAr: 'نموذج الموافقة المسبقة على رحلات العمل وتكاليف الطيران والإقامة.',
+        filename: 'business-travel-request.pdf',
+        type: 'PDF',
+        category: 'forms',
+        version: 'v2.0',
+        size: '310 KB',
+        updated: '2026-11-25',
+        pinned: true,
+        tags: ['travel', 'trip', 'flight', 'approval', 'سفر', 'مهمة عمل'],
+        previewEn: 'Fillable PDF Fields:\n• Destination & Business Purpose\n• Departure / Return Schedule\n• Estimated Budget & Cost Center\n• Executive Approval Block',
+        previewAr: 'حقول النموذج:\n• الوجهة والغرض من المهمة\n• جدول المغادرة والعودة\n• الميزانية التقديرية ومركز التكلفة\n• اعتماد الإدارة العليا'
+      },
+      {
+        id: 'doc-5',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Meeting Minutes (MoM) Template',
+        titleAr: 'قالب محضر اجتماع رسمي',
+        descEn: 'Structured minutes template with attendees, key decisions, owners, and deadlines.',
+        descAr: 'قالب منظم لتوثيق محاضر الاجتماعات والقرارات والمسؤوليات والمواعيد النهائية.',
+        filename: 'meeting-minutes-template.docx',
+        type: 'DOCX',
+        category: 'templates',
+        version: 'v1.5',
+        size: '86 KB',
+        updated: '2026-12-08',
+        pinned: false,
+        tags: ['meeting', 'mom', 'minutes', 'agenda', 'محضر', 'اجتماع'],
+        previewEn: 'Includes:\n• Meeting Metadata & Attendance List\n• Agenda Items & Key Discussion Notes\n• Action Items Table (Task, Owner, Due Date, Status)',
+        previewAr: 'يحتوي على:\n• بيانات الاجتماع وقائمة الحضور\n• جدول الأعمال وأبرز النقاشات\n• جدول المهام (المهمة، المسؤول، تاريخ الاستحقاق، الحالة)'
+      },
+      {
+        id: 'doc-6',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Purchase Requisition Form',
+        titleAr: 'نموذج طلب شراء',
+        descEn: 'Standard procurement request sheet for office supplies, equipment, and vendor quotes.',
+        descAr: 'نموذج طلب مشتريات للمستلزمات والمعدات ومقارنة عروض الموردين.',
+        filename: 'purchase-requisition-form.xlsx',
+        type: 'XLSX',
+        category: 'forms',
+        version: 'v2.2',
+        size: '125 KB',
+        updated: '2026-11-10',
+        pinned: false,
+        tags: ['procurement', 'purchase', 'vendor', 'مشتريات', 'طلب شراء'],
+        previewEn: 'Sheet Layout:\n• Requester & Department Details\n• Item Specifications, Quantity & Unit Price\n• Vendor Comparison & Budget Approval',
+        previewAr: 'محتويات الجدول:\n• بيانات مقدم الطلب والقسم\n• مواصفات الأصناف والكمية والسعر الإفرادي\n• مقارنة الموردين واعتماد الميزانية'
+      },
+      {
+        id: 'doc-7',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'New Employee Onboarding Checklist',
+        titleAr: 'قائمة تحقق تهيئة موظف جديد',
+        descEn: 'Day-1 to Day-30 onboarding steps covering IT access, HR paperwork, and orientation.',
+        descAr: 'خطوات تهيئة الموظف الجديد من اليوم الأول حتى اليوم الثلاثين (تقنية المعلومات، الموارد البشرية).',
+        filename: 'employee-onboarding-checklist.pdf',
+        type: 'PDF',
+        category: 'checklists',
+        version: 'v1.4',
+        size: '215 KB',
+        updated: '2026-10-14',
+        pinned: false,
+        tags: ['onboarding', 'checklist', 'hr', 'new hire', 'تهيئة', 'قائمة تحقق'],
+        previewEn: 'Checklist Stages:\n• Pre-Arrival Setup (Email, Badge, Workstation)\n• Day 1 Orientation & Policy Acknowledgment\n• Week 1–4 Manager Check-ins',
+        previewAr: 'مراحل قائمة التحقق:\n• التجهيز المسبق (البريد، البطاقة، المكتب)\n• تعريف اليوم الأول والاطلاع على السياسات\n• متابعة المدير خلال الأسابيع الأربعة الأولى'
+      },
+      {
+        id: 'doc-8',
+        onedriveUrl: 'https://onedrive.live.com/',
+        titleEn: 'Corporate Presentation Deck Template',
+        titleAr: 'قالب العرض التقديمي المؤسسي',
+        descEn: 'Widescreen 16:9 slide master with executive title, KPI, timeline, and closing layouts.',
+        descAr: 'قالب عرض تقديمي بشاشة عريضة 16:9 يشمل شرائح العنوان ومؤشرات الأداء والجدول الزمني.',
+        filename: 'corporate-presentation-template.pptx',
+        type: 'PPTX',
+        category: 'templates',
+        version: 'v3.0',
+        size: '1.4 MB',
+        updated: '2026-12-12',
+        pinned: false,
+        tags: ['slides', 'deck', 'presentation', 'ppt', 'عرض تقديمي', 'شرائح'],
+        previewEn: 'Included Slide Layouts:\n• Executive Cover & Section Dividers\n• KPI Summary & Two-Column Comparison\n• Project Timeline & Thank You Closing Slide',
+        previewAr: 'الشرائح المضمنة:\n• غلاف تنفيذي وفواصل الأقسام\n• ملخص مؤشرات الأداء ومقارنة بعمودين\n• الجدول الزمني للمشروع وشريحة الختام'
+      }
+    ];
+
+    // Application state
+    const state = {
+      lang: 'en',
+      theme: 'light',
+      viewMode: 'list',
+      search: '',
+      category: 'all',
+      fileType: 'all',
+      pinnedOnly: false,
+      sortBy: 'pinned',
+      documents: [],
+      activePreviewId: null,
+      activeSendId: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.documents) && saved.documents.length > 0) {
+            state.documents = saved.documents;
+          } else {
+            state.documents = structuredClone(DEFAULT_DOCUMENTS);
+          }
+          if (saved.lang === 'ar' || saved.lang === 'en') state.lang = saved.lang;
+          if (saved.theme === 'dark' || saved.theme === 'light') state.theme = saved.theme;
+          if (saved.viewMode === 'grid' || saved.viewMode === 'list') state.viewMode = saved.viewMode;
+          return;
+        }
+      } catch (e) {
+        // Fallback if localStorage is blocked
+      }
+      state.documents = structuredClone(DEFAULT_DOCUMENTS);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          theme: state.theme,
+          viewMode: state.viewMode,
+          documents: state.documents
+        }));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    // Attempt to load external documents.json when deployed on GitHub Pages
+    async function tryLoadExternalCatalog() {
+      if (window.location.protocol !== 'https:' && window.location.protocol !== 'http:') return;
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') return;
+      try {
+        const res = await fetch('./documents.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          state.documents = data;
+          renderAll();
+        }
+      } catch (e) {
+        // Silent fallback to built-in catalog
+      }
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const moon = document.getElementById('icon-theme-moon');
+      const sun = document.getElementById('icon-theme-sun');
+      if (moon && sun) {
+        moon.classList.toggle('hidden', isDark);
+        sun.classList.toggle('hidden', !isDark);
+      }
+    }
+
+    function getBadgeClasses(type) {
+      switch ((type || '').toUpperCase()) {
+        case 'PDF': return 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/70';
+        case 'DOCX': return 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70';
+        case 'XLSX': return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70';
+        case 'PPTX': return 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70';
+        case 'IMG': return 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/70';
+        default: return 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+      }
+    }
+
+    function triggerBrowserDownload(fileObj, filename) {
+      const url = URL.createObjectURL(fileObj);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openOneDriveFile(doc) {
+      const t = I18N[state.lang];
+      const url = (doc.onedriveUrl || '').trim();
+      if (!url) {
+        showToast(t.toastMissingUrl);
+        openEditor(doc.id);
+        return false;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return true;
+    }
+
+    function handleDownload(docId) {
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+      if (!openOneDriveFile(doc)) return;
+      const t = I18N[state.lang];
+      showToast(t.toastDownloaded(state.lang === 'ar' ? doc.titleAr : doc.titleEn));
+    }
+
+    function openSendModal(docId) {
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+      state.activeSendId = docId;
+
+      const badge = document.getElementById('send-file-badge');
+      badge.textContent = doc.type;
+      badge.className = `px-2 py-1 text-[11px] font-bold rounded-md shrink-0 ${getBadgeClasses(doc.type)}`;
+
+      document.getElementById('send-file-title').textContent = state.lang === 'ar' ? doc.titleAr : doc.titleEn;
+      document.getElementById('send-file-meta').textContent = `${doc.filename} • ${doc.size}`;
+
+      document.getElementById('modal-send').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSendModal() {
+      document.getElementById('modal-send').classList.add('hidden');
+      state.activeSendId = null;
+    }
+
+    function handleSendFile(docId) {
+      openSendModal(docId);
+    }
+
+    function dispatchViaChannel(channel) {
+      const docId = state.activeSendId;
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+
+      const t = I18N[state.lang];
+      const title = state.lang === 'ar' ? doc.titleAr : doc.titleEn;
+      closeSendModal();
+
+      // Open the file directly in OneDrive (no download first)
+      if (!openOneDriveFile(doc)) return;
+
+      if (channel === 'email') {
+        const note = state.lang === 'ar'
+          ? `مرحباً، يرجى الاطلاع على الملف المرفق: ${title} (${doc.filename}).`
+          : `Hello, please find attached: ${title} (${doc.filename}).`;
+        copyTextToClipboard(note);
+        showToast(t.toastEmailOpened(title));
+        return;
+      }
+
+      if (channel === 'whatsapp') {
+        const note = state.lang === 'ar'
+          ? `مرحباً، إليك الملف المطلوب: ${title} (${doc.filename})`
+          : `Hi, here is the requested file: ${title} (${doc.filename})`;
+        copyTextToClipboard(note);
+        showToast(t.toastWhatsappOpened(title));
+        return;
+      }
+
+      showToast(t.toastShared(title));
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3400);
+    }
+
+    function getFilteredDocuments() {
+      const q = state.search.trim().toLowerCase();
+      let list = state.documents.filter(doc => {
+        if (state.pinnedOnly && !doc.pinned) return false;
+        if (state.fileType !== 'all' && doc.type !== state.fileType) return false;
+        if (q) {
+          const hay = [
+            doc.titleEn, doc.titleAr, doc.descEn, doc.descAr,
+            doc.filename, doc.type, doc.version,
+            ...(doc.tags || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list = [...list];
+      if (state.sortBy === 'pinned') {
+        list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated.localeCompare(a.updated));
+      } else if (state.sortBy === 'updated') {
+        list.sort((a, b) => b.updated.localeCompare(a.updated));
+      } else if (state.sortBy === 'name') {
+        list.sort((a, b) => {
+          const na = state.lang === 'ar' ? a.titleAr : a.titleEn;
+          const nb = state.lang === 'ar' ? b.titleAr : b.titleEn;
+          return na.localeCompare(nb, state.lang);
+        });
+      }
+      return list;
+    }
+
+    function applyStaticLanguage() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.title = `${t.appTitle} — ${t.appSubtitle}`;
+
+      document.getElementById('app-title').textContent = t.appTitle;
+      document.getElementById('app-subtitle').textContent = t.appSubtitle;
+      document.getElementById('lbl-github-btn').textContent = t.githubBtn;
+      document.getElementById('lbl-lang-switch').textContent = t.langSwitch;
+      document.getElementById('lbl-add-btn').textContent = t.addBtn;
+      document.getElementById('panel-heading').textContent = t.panelHeading;
+      document.getElementById('panel-desc').textContent = t.panelDesc;
+      document.getElementById('lbl-pinned-only').textContent = t.pinnedOnly;
+      document.getElementById('opt-sort-pinned').textContent = t.sortPinned;
+      document.getElementById('opt-sort-updated').textContent = t.sortUpdated;
+      document.getElementById('opt-sort-name').textContent = t.sortName;
+      document.getElementById('input-search').placeholder = t.searchPlaceholder;
+      document.getElementById('btn-clear-search').textContent = t.clear;
+      document.getElementById('empty-title').textContent = t.emptyTitle;
+      document.getElementById('empty-desc').textContent = t.emptyDesc;
+      document.getElementById('lbl-reset-filters').textContent = t.resetFilters;
+      document.getElementById('footer-status').textContent = t.footerStatus;
+
+      // Send modal labels
+      document.getElementById('send-modal-title').textContent = t.sendModalTitle;
+      document.getElementById('send-modal-subtitle').textContent = t.sendModalSubtitle;
+      document.getElementById('lbl-send-email').textContent = t.sendEmail;
+      document.getElementById('lbl-send-whatsapp').textContent = t.sendWhatsapp;
+      document.getElementById('lbl-send-other').textContent = t.sendOther;
+      document.getElementById('send-modal-note').textContent = t.sendModalNote;
+
+      // Preview modal labels
+      document.getElementById('lbl-meta-filename').textContent = t.metaFilename;
+      document.getElementById('lbl-meta-version').textContent = t.metaVersion;
+      document.getElementById('lbl-meta-updated').textContent = t.metaUpdated;
+      document.getElementById('lbl-meta-content').textContent = t.metaContent;
+      document.getElementById('lbl-preview-edit').textContent = t.edit;
+      document.getElementById('lbl-preview-delete').textContent = t.delete;
+      document.getElementById('lbl-preview-download').textContent = t.btnDownload;
+      document.getElementById('lbl-preview-send').textContent = t.btnSend;
+
+      // Editor labels & buttons
+      document.getElementById('lbl-field-onedrive').textContent = t.lblOneDriveField;
+      document.getElementById('lbl-field-title-en').textContent = t.lblTitleEnField;
+      document.getElementById('lbl-field-title-ar').textContent = t.lblTitleArField;
+      document.getElementById('lbl-field-type').textContent = t.lblTypeField;
+      document.getElementById('lbl-field-desc-en').textContent = t.lblDescEnField;
+      document.getElementById('lbl-field-desc-ar').textContent = t.lblDescArField;
+      document.getElementById('lbl-field-tags').textContent = t.lblTagsField;
+      document.getElementById('btn-cancel-editor').textContent = t.cancel;
+      document.getElementById('btn-save-editor').textContent = t.save;
+
+      // GitHub modal labels
+      document.getElementById('gh-modal-title').textContent = t.ghTitle;
+      document.getElementById('lbl-copy-json').textContent = t.copyJson;
+      document.getElementById('lbl-download-json').textContent = t.downloadJson;
+      document.getElementById('btn-reset-demo').textContent = t.restoreDemo;
+      document.getElementById('btn-done-github').textContent = t.done;
+
+      const stepsEl = document.getElementById('gh-steps');
+      stepsEl.innerHTML = t.ghSteps.map(s => `<li>${escapeHtml(s)}</li>`).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderCategories() {
+      const t = I18N[state.lang];
+      const bar = document.getElementById('category-bar');
+      const keys = ['all', 'PDF', 'DOCX', 'XLSX', 'PPTX', 'IMG'];
+      bar.innerHTML = keys.map(key => {
+        const count = key === 'all'
+          ? state.documents.length
+          : state.documents.filter(d => d.type === key).length;
+        const active = state.fileType === key;
+        return `
+          <button type="button" data-format="${key}"
+            class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              active
+                ? 'bg-blue-600 text-white shadow-sm'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
+            }">
+            <span>${escapeHtml(t.formats[key])}</span>
+            <span class="text-[11px] ${active ? 'text-slate-300' : 'text-slate-400'}">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderToolbarStates() {
+      const pinBtn = document.getElementById('btn-pinned-filter');
+      if (state.pinnedOnly) {
+        pinBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors bg-blue-50 dark:bg-blue-950/70 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300';
+      } else {
+        pinBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700';
+      }
+
+      const listBtn = document.getElementById('btn-view-list');
+      const gridBtn = document.getElementById('btn-view-grid');
+      if (state.viewMode === 'list') {
+        listBtn.className = 'p-1.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-colors';
+        gridBtn.className = 'p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors';
+      } else {
+        gridBtn.className = 'p-1.5 rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition-colors';
+        listBtn.className = 'p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors';
+      }
+
+      const clearBtn = document.getElementById('btn-clear-search');
+      clearBtn.classList.toggle('hidden', state.search.length === 0);
+    }
+
+    function renderDocuments() {
+      const t = I18N[state.lang];
+      const container = document.getElementById('documents-container');
+      const emptyState = document.getElementById('empty-state');
+      const docs = getFilteredDocuments();
+
+      document.getElementById('doc-count-badge').textContent = String(docs.length);
+      document.getElementById('footer-stats').textContent = t.showingOf(docs.length, state.documents.length);
+
+      if (docs.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      if (state.viewMode === 'grid') {
+        container.className = 'p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+        container.innerHTML = docs.map(doc => {
+          const title = state.lang === 'ar' ? doc.titleAr : doc.titleEn;
+          const desc = state.lang === 'ar' ? doc.descAr : doc.descEn;
+          return `
+            <article class="group bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600 rounded-xl p-4 flex flex-col justify-between gap-4 hover:shadow-sm transition-all">
+              <div class="space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${getBadgeClasses(doc.type)}">${escapeHtml(doc.type)}</span>
+                  </div>
+                  <button type="button" data-action="pin" data-id="${escapeHtml(doc.id)}"
+                    class="p-1 rounded-md transition-colors ${doc.pinned ? 'text-blue-600 bg-blue-50' : 'text-slate-400 hover:text-slate-700 hover:bg-slate-100'}"
+                    title="${escapeHtml(doc.pinned ? t.unpinTip : t.pinTip)}">
+                    <i data-lucide="pin" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+
+                <div>
+                  <button type="button" data-action="preview" data-id="${escapeHtml(doc.id)}" class="text-start font-semibold text-sm text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-400 transition-colors leading-snug">
+                    ${escapeHtml(title)}
+                  </button>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(desc)}</p>
+                </div>
+
+                <div class="flex items-center gap-2 text-[11px] text-slate-400 pt-1">
+                  <span class="font-mono truncate max-w-[140px]">${escapeHtml(doc.filename)}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(doc.version)}</span>
+                  <span>•</span>
+                  <span>${escapeHtml(doc.size)}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-700/70">
+                <button type="button" data-action="send" data-id="${escapeHtml(doc.id)}"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(t.btnSend)}</span>
+                </button>
+                <button type="button" data-action="preview" data-id="${escapeHtml(doc.id)}"
+                  class="inline-flex items-center justify-center p-2 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors"
+                  title="${escapeHtml(t.btnPreview)}">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        container.className = 'divide-y divide-slate-100 dark:divide-slate-800';
+        container.innerHTML = docs.map(doc => {
+          const title = state.lang === 'ar' ? doc.titleAr : doc.titleEn;
+          const desc = state.lang === 'ar' ? doc.descAr : doc.descEn;
+          return `
+            <div class="px-4 sm:px-6 py-4 hover:bg-blue-50/35 dark:hover:bg-slate-800/50 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+              <div class="flex items-start gap-3.5 min-w-0 flex-1">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center text-[11px] font-bold shrink-0 ${getBadgeClasses(doc.type)}">
+                  ${escapeHtml(doc.type)}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" data-action="preview" data-id="${escapeHtml(doc.id)}" class="text-start text-sm font-semibold text-slate-900 dark:text-white hover:text-blue-700 dark:hover:text-blue-400 transition-colors">
+                      ${escapeHtml(title)}
+                    </button>
+                    <span class="text-[11px] font-medium text-slate-500">${escapeHtml(doc.version)}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">${escapeHtml(desc)}</p>
+                  <div class="flex items-center gap-2.5 mt-1.5 text-[11px] text-slate-400 flex-wrap">
+                    <span class="font-mono text-slate-500">${escapeHtml(doc.filename)}</span>
+                    <span>•</span>
+                    <span>${escapeHtml(doc.size)}</span>
+                    <span>•</span>
+                    <span>${escapeHtml(doc.updated)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0 justify-end">
+                <button type="button" data-action="pin" data-id="${escapeHtml(doc.id)}"
+                  class="p-2 rounded-lg border transition-colors ${
+                    doc.pinned
+                      ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800'
+                      : 'text-slate-400 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
+                  }"
+                  title="${escapeHtml(doc.pinned ? t.unpinTip : t.pinTip)}">
+                  <i data-lucide="pin" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-action="preview" data-id="${escapeHtml(doc.id)}"
+                  class="p-2 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white rounded-lg transition-colors"
+                  title="${escapeHtml(t.btnPreview)}">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-action="send" data-id="${escapeHtml(doc.id)}"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(t.btnSend)}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      applyTheme();
+      applyStaticLanguage();
+      renderCategories();
+      renderToolbarStates();
+      renderDocuments();
+    }
+
+    // Preview Modal Logic
+    function openPreview(docId) {
+      const doc = state.documents.find(d => d.id === docId);
+      if (!doc) return;
+      state.activePreviewId = docId;
+
+      const badge = document.getElementById('preview-badge');
+      badge.textContent = doc.type;
+      badge.className = `px-2 py-0.5 text-xs font-bold rounded-md shrink-0 ${getBadgeClasses(doc.type)}`;
+
+      document.getElementById('preview-title').textContent = state.lang === 'ar' ? doc.titleAr : doc.titleEn;
+      document.getElementById('preview-desc').textContent = state.lang === 'ar' ? doc.descAr : doc.descEn;
+      document.getElementById('preview-filename').textContent = doc.filename;
+      document.getElementById('preview-version-size').textContent = `${doc.version} • ${doc.size}`;
+      document.getElementById('preview-updated').textContent = doc.updated;
+      const bodyText = state.lang === 'ar'
+        ? (doc.previewAr || doc.descAr || doc.filename)
+        : (doc.previewEn || doc.descEn || doc.filename);
+      document.getElementById('preview-body').textContent = bodyText;
+
+      document.getElementById('modal-preview').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePreview() {
+      document.getElementById('modal-preview').classList.add('hidden');
+      state.activePreviewId = null;
+    }
+
+    // Add / Edit Modal Logic
+    function openEditor(docId = null) {
+      const t = I18N[state.lang];
+      const form = document.getElementById('form-document');
+      form.reset();
+
+      if (docId) {
+        const doc = state.documents.find(d => d.id === docId);
+        if (!doc) return;
+        document.getElementById('editor-modal-title').textContent = t.editModalTitle;
+        document.getElementById('field-id').value = doc.id;
+        document.getElementById('field-onedrive-url').value = doc.onedriveUrl || '';
+        document.getElementById('field-title-en').value = doc.titleEn;
+        document.getElementById('field-title-ar').value = doc.titleAr;
+        document.getElementById('field-type').value = doc.type;
+        document.getElementById('field-desc-en').value = doc.descEn || '';
+        document.getElementById('field-desc-ar').value = doc.descAr || '';
+        document.getElementById('field-tags').value = (doc.tags || []).join(', ');
+      } else {
+        document.getElementById('editor-modal-title').textContent = t.addModalTitle;
+        document.getElementById('field-id').value = '';
+        document.getElementById('field-onedrive-url').value = '';
+      }
+
+      document.getElementById('modal-editor').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeEditor() {
+      document.getElementById('modal-editor').classList.add('hidden');
+    }
+
+    // GitHub Export Modal
+    function openGithubModal() {
+      const jsonStr = JSON.stringify(state.documents, null, 2);
+      document.getElementById('gh-json-output').textContent = jsonStr;
+      document.getElementById('modal-github').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeGithubModal() {
+      document.getElementById('modal-github').classList.add('hidden');
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // Event Listeners
+    function bindEvents() {
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'ar' : 'en';
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btn-open-add').addEventListener('click', () => openEditor(null));
+      document.getElementById('btn-github-guide').addEventListener('click', openGithubModal);
+
+      document.getElementById('input-search').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderToolbarStates();
+        renderDocuments();
+      });
+
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        state.search = '';
+        document.getElementById('input-search').value = '';
+        renderToolbarStates();
+        renderDocuments();
+      });
+
+      document.getElementById('category-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-format]');
+        if (!btn) return;
+        state.fileType = btn.getAttribute('data-format');
+        renderCategories();
+        renderDocuments();
+      });
+
+      document.getElementById('btn-pinned-filter').addEventListener('click', () => {
+        state.pinnedOnly = !state.pinnedOnly;
+        renderToolbarStates();
+        renderDocuments();
+      });
+
+      document.getElementById('select-sort').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderDocuments();
+      });
+
+      document.getElementById('btn-view-list').addEventListener('click', () => {
+        state.viewMode = 'list';
+        saveState();
+        renderToolbarStates();
+        renderDocuments();
+      });
+
+      document.getElementById('btn-view-grid').addEventListener('click', () => {
+        state.viewMode = 'grid';
+        saveState();
+        renderToolbarStates();
+        renderDocuments();
+      });
+
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.search = '';
+        state.category = 'all';
+        state.fileType = 'all';
+        state.pinnedOnly = false;
+        document.getElementById('input-search').value = '';
+        renderAll();
+      });
+
+      // Delegated document item actions
+      document.getElementById('documents-container').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        if (action === 'pin') {
+          const doc = state.documents.find(d => d.id === id);
+          if (doc) {
+            doc.pinned = !doc.pinned;
+            saveState();
+            renderDocuments();
+          }
+        } else if (action === 'preview') {
+          openPreview(id);
+        } else if (action === 'download') {
+          handleDownload(id);
+        } else if (action === 'send') {
+          handleSendFile(id);
+        }
+      });
+
+      // Preview Modal Controls
+      document.getElementById('btn-close-preview').addEventListener('click', closePreview);
+      document.getElementById('modal-preview').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-preview') closePreview();
+      });
+      document.getElementById('btn-preview-download').addEventListener('click', () => {
+        if (state.activePreviewId) handleDownload(state.activePreviewId);
+      });
+      document.getElementById('btn-preview-send').addEventListener('click', () => {
+        const id = state.activePreviewId;
+        closePreview();
+        if (id) handleSendFile(id);
+      });
+
+      // Send Modal Controls
+      document.getElementById('btn-close-send').addEventListener('click', closeSendModal);
+      document.getElementById('modal-send').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-send') closeSendModal();
+      });
+      document.getElementById('btn-send-email').addEventListener('click', () => dispatchViaChannel('email'));
+      document.getElementById('btn-send-whatsapp').addEventListener('click', () => dispatchViaChannel('whatsapp'));
+      document.getElementById('btn-send-other').addEventListener('click', () => dispatchViaChannel('other'));
+      document.getElementById('btn-preview-edit').addEventListener('click', () => {
+        const id = state.activePreviewId;
+        closePreview();
+        if (id) openEditor(id);
+      });
+      document.getElementById('btn-preview-delete').addEventListener('click', () => {
+        if (!state.activePreviewId) return;
+        state.documents = state.documents.filter(d => d.id !== state.activePreviewId);
+        saveState();
+        closePreview();
+        renderAll();
+        showToast(I18N[state.lang].toastDeleted);
+      });
+
+      // Editor Modal Controls
+      document.getElementById('btn-close-editor').addEventListener('click', closeEditor);
+      document.getElementById('btn-cancel-editor').addEventListener('click', closeEditor);
+      document.getElementById('modal-editor').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-editor') closeEditor();
+      });
+
+      document.getElementById('form-document').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const existingId = document.getElementById('field-id').value;
+        const existing = existingId ? state.documents.find(d => d.id === existingId) : null;
+        const today = new Date().toISOString().slice(0, 10);
+        const tagsRaw = document.getElementById('field-tags').value;
+        const tags = tagsRaw.split(',').map(s => s.trim()).filter(Boolean);
+        const titleEn = document.getElementById('field-title-en').value.trim();
+        const titleAr = document.getElementById('field-title-ar').value.trim();
+        const type = document.getElementById('field-type').value;
+        const autoSlug = titleEn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'document';
+
+        const payload = {
+          id: existingId || `doc-${Date.now()}`,
+          onedriveUrl: document.getElementById('field-onedrive-url').value.trim(),
+          titleEn,
+          titleAr,
+          filename: existing ? existing.filename : `${autoSlug}.${type === 'IMG' ? 'png' : type.toLowerCase()}`,
+          type,
+          version: existing ? existing.version : 'v1.0',
+          category: existing ? existing.category : 'templates',
+          size: existing ? existing.size : 'OneDrive',
+          descEn: document.getElementById('field-desc-en').value.trim(),
+          descAr: document.getElementById('field-desc-ar').value.trim(),
+          tags,
+          updated: today,
+          pinned: existing ? existing.pinned : false,
+          previewEn: document.getElementById('field-desc-en').value.trim() || 'Corporate document template.',
+          previewAr: document.getElementById('field-desc-ar').value.trim() || 'قالب مستند مؤسسي.'
+        };
+
+        if (existingId) {
+          const idx = state.documents.findIndex(d => d.id === existingId);
+          if (idx !== -1) state.documents[idx] = payload;
+          showToast(I18N[state.lang].toastUpdated);
+        } else {
+          state.documents.unshift(payload);
+          showToast(I18N[state.lang].toastAdded);
+        }
+
+        saveState();
+        closeEditor();
+        renderAll();
+      });
+
+      // GitHub Modal Controls
+      document.getElementById('btn-close-github').addEventListener('click', closeGithubModal);
+      document.getElementById('btn-done-github').addEventListener('click', closeGithubModal);
+      document.getElementById('modal-github').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-github') closeGithubModal();
+      });
+
+      document.getElementById('btn-copy-json').addEventListener('click', () => {
+        copyTextToClipboard(JSON.stringify(state.documents, null, 2));
+        showToast(I18N[state.lang].toastCopied);
+      });
+
+      document.getElementById('btn-download-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.documents, null, 2)], { type: 'application/json' });
+        triggerBrowserDownload(blob, 'documents.json');
+      });
+
+      document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        state.documents = structuredClone(DEFAULT_DOCUMENTS);
+        saveState();
+        document.getElementById('gh-json-output').textContent = JSON.stringify(state.documents, null, 2);
+        renderAll();
+        showToast(I18N[state.lang].toastRestored);
+      });
+
+      // Keyboard shortcuts: "/" focuses search, "Escape" closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+          e.preventDefault();
+          document.getElementById('input-search').focus();
+        } else if (e.key === 'Escape') {
+          closePreview();
+          closeEditor();
+          closeGithubModal();
+          closeSendModal();
+        }
+      });
+    }
+
+    // Initialize
+    loadState();
+    bindEvents();
+    renderAll();
+    tryLoadExternalCatalog();
+  </script>
+</body>
+</html>
